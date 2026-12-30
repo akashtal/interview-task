@@ -1,232 +1,197 @@
-"use client";
-import { useState, useRef, useEffect } from "react";
+import Link from "next/link";
 import {
-  ArrowDownRight,
   ArrowRight,
-  ChevronLeft,
-  ChevronRight,
-  X,
-  ShoppingBag,
+  ArrowUpRight,
+  CalendarDays,
+  MapPin,
+  Check,
+  FileText,
+  ShieldCheck,
 } from "lucide-react";
-import { products, Product } from "@/lib/products";
-import Header from "./Header";
+import { categories, event, states } from "@/lib/event-config";
 export default function Home() {
-  const [slide, change] = useState(0),
-    [filter, setFilter] = useState("All"),
-    [item, set] = useState<Product>(products[0]),
-    [add, mode] = useState(false),
-    [busy, wait] = useState(false),
-    [error, warn] = useState("");
-  const dialog = useRef<HTMLDialogElement>(null);
-  const hero = [products[0], products[1], products[3]][slide];
-  useEffect(() => {
-    const id = new URLSearchParams(location.search).get("cart");
-    if (id) localStorage.setItem("cart", id);
-  }, []);
-  function open(p: Product, a: boolean) {
-    set(p);
-    mode(a);
-    warn("");
-    dialog.current?.showModal();
-  }
-  async function save(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    wait(true);
-    warn("");
-    const fields = Object.fromEntries(new FormData(e.currentTarget));
-    try {
-      const res = await fetch("/api/shop", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...fields,
-          action: "save",
-          product: item.id,
-          consent: !!fields.consent,
-          id: add ? localStorage.getItem("cart") : null,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        warn(data.error);
-        return;
-      }
-      localStorage.setItem("cart", data.id);
-      localStorage.setItem("count", String(data.items.length));
-      location.assign("/cart");
-    } catch {
-      warn("Could not save your details. Please try again.");
-    } finally {
-      wait(false);
-    }
-  }
   return (
-    <>
-      <Header />
-      <main>
-        <section className="hero">
-          <img
-            className="scene"
-            key={hero.id}
-            alt={hero.name}
-            src={"/" + hero.id + "-1600.webp"}
-          />
-          <img className="bowl" alt="" src={"/" + hero.id + "-480.webp"} />
-          <div className="copy">
-            <small>THE SPICE PANTRY</small>
-            <h1>
-              Whole spices.
-              <br />
-              <em>Pure flavour.</em>
-            </h1>
-            <p>
-              Hand-cleaned Indian spices, packed whole to keep every bit of
-              their aroma.
-            </p>
-            <a className="primary" href="#shop">
-              Shop the collection <ArrowDownRight size={20} />
-            </a>
-          </div>
-          <div className="slides">
-            <button
-              aria-label="Previous photo"
-              onClick={() => change((slide + 2) % 3)}
-            >
-              <ChevronLeft />
-            </button>
-            <a onClick={() => setFilter("All")} href={"#" + hero.id}>
-              {hero.name}
-            </a>
-            <button
-              aria-label="Next photo"
-              onClick={() => change((slide + 1) % 3)}
-            >
-              <ChevronRight />
-            </button>
-          </div>
-        </section>
-        <section id="shop">
-          <div className="heading">
-            <h2>Shop the pantry</h2>
-            <div className="tabs">
-              {["All", "Whole spices", "Seeds"].map((t) => (
-                <button
-                  key={t}
-                  aria-pressed={filter === t}
-                  onClick={() => setFilter(t)}
-                >
-                  {t}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="grid">
-            {products
-              .filter(
-                (p) =>
-                  filter === "All" ||
-                  (filter === "Seeds") === ["cumin", "fennel"].includes(p.id),
-              )
-              .map((p) => (
-                <article key={p.id} id={p.id}>
-                  <div className="photo" style={{ background: p.color }}>
-                    <span>{p.size} g</span>
-                    <img alt={p.name + " pouch"} src={"/" + p.id + ".webp"} />
-                  </div>
-                  <div className="line">
-                    <h3>{p.name}</h3>
-                    <strong>₹{p.price}</strong>
-                  </div>
-                  <p>{p.description}</p>
-                  <div className="actions">
-                    <button className="primary" onClick={() => open(p, false)}>
-                      Buy Now
-                    </button>
-                    <button onClick={() => open(p, true)}>
-                      <ShoppingBag size={16} />
-                      Add to Cart
-                    </button>
-                  </div>
-                </article>
-              ))}
-          </div>
-        </section>
-        <section id="story">
-          <small>OUR STORY</small>
-          <h2>From field to tadka</h2>
-          <p>
-            We source seeds and spices from Indian farms, sun-dry them and
-            hand-clean each batch twice. We leave the grinding to you, so the
-            first burst of fragrance happens in your kitchen.
+    <main id="main">
+      <section className="hero wrap" id="event">
+        <div className="hero-copy">
+          <p className="eyebrow">
+            <span className="dot" /> VENDOR REGISTRATION · 2027 EDITION
           </p>
-        </section>
-      </main>
-      <dialog ref={dialog}>
-        <button
-          className="close"
-          aria-label="Close"
-          onClick={() => dialog.current?.close()}
-        >
-          <X />
-        </button>
-        <small>{add ? "ADD TO CART" : "BUY NOW"}</small>
-        <h2>Delivery details</h2>
-        <p>
-          {item.name} · {item.size} g · ₹{item.price}
-        </p>
-        <form onSubmit={save}>
-          <label>
-            Name
-            <input
-              required
-              name="name"
-              autoComplete="name"
-              minLength={2}
-              maxLength={80}
-            />
-          </label>
-          <label>
-            Email
-            <input
-              required
-              type="email"
-              name="email"
-              autoComplete="email"
-              maxLength={150}
-            />
-          </label>
-          <label>
-            WhatsApp Number
-            <input
-              required
-              type="tel"
-              name="phone"
-              autoComplete="tel"
-              placeholder="+91 98765 43210"
-              maxLength={24}
-            />
-          </label>
-          <label>
-            Address
-            <textarea
-              name="address"
-              required
-              autoComplete="street-address"
-              minLength={8}
-              maxLength={500}
-              placeholder="Street, city, state and PIN code"
-            />
-          </label>
-          <label className="check">
-            <input type="checkbox" name="consent" />I agree to receive WhatsApp
-            updates and one unpaid cart reminder from TryPure.
-          </label>
-          {error && <p role="alert">{error}</p>}
-          <button disabled={busy} className="primary">
-            {busy ? "Saving…" : "Next"} <ArrowRight size={18} />
-          </button>
-        </form>
-      </dialog>
-    </>
+          <h1>
+            Eight states.
+            <br />A shared stage
+            <br />
+            for <em>enterprise.</em>
+          </h1>
+          <p className="hero-description">
+            Bring your business to the North East Trade & Culture Expo. A
+            meeting place for regional makers, independent brands and new
+            possibilities.
+          </p>
+          <div className="hero-actions">
+            <Link className="button" href="/register">
+              Register your business <ArrowUpRight size={19} />
+            </Link>
+            <a className="text-link" href="#guide">
+              Explore the process <ArrowRight size={17} />
+            </a>
+          </div>
+          <div className="event-meta">
+            <span>
+              <CalendarDays size={18} />
+              {event.dates}
+            </span>
+            <span>
+              <MapPin size={18} />
+              {event.venue}
+            </span>
+          </div>
+          <p className="fine">
+            Event name, dates and location are demonstration content.
+          </p>
+        </div>
+        <aside className="expo-card" aria-label="Event at a glance">
+          <div className="expo-top">
+            <span>MAZEL PRESENTS</span>
+            <ArrowUpRight size={27} />
+          </div>
+          <div className="expo-title">
+            North East
+            <br />
+            Trade &<br />
+            <i>Culture Expo.</i>
+          </div>
+          <div className="state-grid">
+            {states.map((s, i) => (
+              <span key={s}>
+                <small>{String(i + 1).padStart(2, "0")}</small>
+                {s}
+              </span>
+            ))}
+          </div>
+          <div className="expo-bottom">
+            <span>
+              19—21 MAR<span>GUWAHATI · ASSAM</span>
+            </span>
+            <strong>2027</strong>
+          </div>
+        </aside>
+      </section>
+      <section className="category-strip">
+        <div className="wrap">
+          <span className="eyebrow">A PLACE FOR YOUR BUSINESS</span>
+          <div>
+            {categories.map((c) => (
+              <span key={c}>{c}</span>
+            ))}
+          </div>
+        </div>
+      </section>
+      <section className="wrap process-section" id="guide">
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">FROM APPLICATION TO CONFIRMATION</p>
+            <h2>
+              Your next opportunity,
+              <br />
+              in three simple steps.
+            </h2>
+          </div>
+          <p>
+            Have your business details and product images ready. We’ll guide you
+            through the rest.
+          </p>
+        </div>
+        <div className="process-grid">
+          {[
+            {
+              n: "01",
+              title: "Tell us about your business",
+              text: "Share your contact information, location, category and the products you plan to showcase.",
+            },
+            {
+              n: "02",
+              title: "Add your supporting files",
+              text: "Upload a business document and one to five product images. Review everything before payment.",
+            },
+            {
+              n: "03",
+              title: "Pay ₹1. Get confirmed.",
+              text: "Complete the sandbox payment. Your registration is confirmed once the payment is verified.",
+            },
+          ].map((x) => (
+            <article key={x.n}>
+              <span className="step-number">{x.n}</span>
+              <h3>{x.title}</h3>
+              <p>{x.text}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+      <section className="wrap preparation">
+        <div>
+          <p className="eyebrow">BEFORE YOU BEGIN</p>
+          <h2>
+            A little preparation.
+            <br />A smoother registration.
+          </h2>
+          <p>One application for your business and its representatives.</p>
+        </div>
+        <div className="checklist">
+          <p>
+            <Check size={18} /> Contact details, including your WhatsApp number
+          </p>
+          <p>
+            <Check size={18} /> Business address and product description
+          </p>
+          <p>
+            <FileText size={18} /> One business document · PDF, JPG or PNG
+          </p>
+          <p>
+            <FileText size={18} /> 1–5 product images · JPG or PNG
+          </p>
+          <small>
+            Maximum 5 MB per file. All registration fields are required.
+          </small>
+        </div>
+        <div className="fee-card">
+          <ShieldCheck size={25} />
+          <p>Registration fee</p>
+          <strong>
+            ₹1<span> / business</span>
+          </strong>
+          <small>Sandbox demonstration only</small>
+          <Link className="button" href="/register">
+            Begin registration <ArrowRight size={17} />
+          </Link>
+        </div>
+      </section>
+      <section className="wrap questions">
+        <h2>A few things to know.</h2>
+        {[
+          [
+            "Who can register?",
+            "Businesses from any of the eight North Eastern states in the listed vendor categories can use this demonstration registration portal.",
+          ],
+          [
+            "When is my registration confirmed?",
+            "Your registration is confirmed automatically after the payment gateway verifies your ₹1 sandbox payment. No administrator approval is needed.",
+          ],
+          [
+            "What if I close the page after paying?",
+            "Your payment can still be verified by the server. Save your private registration link and return to check the latest status before attempting another payment.",
+          ],
+          [
+            "Will I receive a WhatsApp message?",
+            "The assessment supports an authorised WhatsApp integration. In simulation mode, the message preview and its simulated status appear on your registration page; no real WhatsApp message is sent.",
+          ],
+        ].map(([q, a]) => (
+          <details key={q}>
+            <summary>{q}</summary>
+            <p>{a}</p>
+          </details>
+        ))}
+      </section>
+    </main>
   );
 }

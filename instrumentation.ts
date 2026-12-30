@@ -3,7 +3,7 @@ export async function register() {
     process.env.NEXT_RUNTIME === "nodejs" &&
     process.env.NEXT_PHASE !== "phase-production-build"
   ) {
-    const { start } = await import("./lib/worker");
-    start();
+    const { startEventWorker } = await import("./lib/event-notify");
+    startEventWorker();
   }
 }

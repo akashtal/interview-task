@@ -1,25 +1,24 @@
-"use client";
-import { ShoppingBag } from "lucide-react";
-import { useEffect, useState } from "react";
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 export default function Header() {
-  const [count, set] = useState(0);
-  useEffect(() => {
-    set(Number(localStorage.getItem("count")) || 0);
-  }, []);
   return (
-    <header>
-      <a href="/">
-        <img alt="TryPure home" src="/logo-360.webp" width="145" />
-      </a>
-      <nav>
-        <a href="/">Home</a>
-        <a href="/#shop">Shop spices</a>
-        <a href="/#story">Our story</a>
+    <header className="site-header">
+      <Link href="/" className="brand" aria-label="Mazel home">
+        <span className="brand-mark">
+          M<span>↗</span>
+        </span>
+        <span>
+          MAZEL<small>GROUP OF COMPANIES</small>
+        </span>
+      </Link>
+      <nav aria-label="Main navigation">
+        <Link href="/#event">The event</Link>
+        <Link href="/#guide">How to register</Link>
+        <Link href="/status">My registration</Link>
+        <Link className="nav-cta" href="/register">
+          Register as a vendor <ArrowUpRight size={16} />
+        </Link>
       </nav>
-      <a className="bag" href="/cart">
-        <ShoppingBag size={19} />
-        Cart <b>{count}</b>
-      </a>
     </header>
   );
 }
