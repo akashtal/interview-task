@@ -337,15 +337,15 @@ export default function Status() {
               </button>
             </div>
             <div className="notification-panel">
-              <p className="eyebrow">WHATSAPP UPDATES</p>
+              <p className="eyebrow">EMAIL & WHATSAPP UPDATES</p>
               {data.notificationMode === "simulation" && (
                 <p className="simulation-label">
-                  Simulation mode · No messages sent
+                  WhatsApp simulation · No WhatsApp messages sent
                 </p>
               )}
               {data.notifications.map((n, i) => (
                 <div className="notification" key={i}>
-                  <span className="badge">{n.status}</span>
+                  <span className="badge">{n.kind.startsWith("email_") ? "Email" : "WhatsApp"} · {n.status}</span>
                   <p>{n.message}</p>
                 </div>
               ))}

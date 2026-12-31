@@ -34,5 +34,5 @@ export function toCsv(rows: any[]) {
     return `"${text.replaceAll('"', '""')}"`;
   };
   const lines = rows.map((row) => columns.map((c) => cell(c === "amount" ? row[c] / 100 : row[c])).join(","));
-  return "\ufeff" + [columns.join(","), ...lines].join("\r\n");
+  return "\ufeff" + [columns.map(c => c === "amount" ? "amount_inr" : c).join(","), ...lines].join("\r\n");
 }

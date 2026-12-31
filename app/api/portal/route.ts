@@ -1,3 +1,4 @@
+import { retryNotifications } from "@/lib/whatsapp";
 import { details, search, toCsv } from "@/lib/admin";
 import { blocked, equal, hash, isAdmin, recordFailure, sessionCookie } from "@/lib/auth";
 import { addAudit, getRegistration, must, supabase } from "@/lib/db";
@@ -74,6 +75,11 @@ export async function POST(req: Request) {
     if (body.action === "logout")
       return json({}, 200, { "Set-Cookie": "mazel_admin=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0" });
 
+    if (body.action === "retryNotifications") {
+      if (!isAdmin(req)) return fail("Please sign in.", 401);
+      await retryNotifications(String(body.id));
+      return json({ ok: true });
+    }
     if (body.action === "status") {
       if (!isAdmin(req)) return fail("Please sign in.", 401);
       const r = await getRegistration(String(body.id));

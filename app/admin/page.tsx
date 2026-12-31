@@ -380,10 +380,11 @@ export default function Admin() {
           ) : (
             <p>No payment attempts recorded.</p>
           )}
-          <h3>WhatsApp notifications</h3>
+          <h3>Email & WhatsApp notifications</h3>
+          <button className="button secondary" onClick={async () => { try { await post({action: "retryNotifications", id: detail.registration.id}); await open(detail.registration.id); } catch(e) { setError((e as Error).message); } }}>Retry failed notifications</button>
           {detail.notifications.map((n, i) => (
             <div className="notification" key={i}>
-              <span className="badge">{n.status}</span>
+              <span className="badge">{n.kind.startsWith("email_") ? "Email" : "WhatsApp"} · {n.status}</span>
               <p>{n.message}</p>
               <small>Delivery attempts: {n.attempts}</small>
             </div>

@@ -3,7 +3,7 @@ export const event = {
   host: "Mazel Group of Companies",
   dates: "19–21 March 2027",
   venue: "Guwahati, Assam",
-  fee: 100,
+  fee: 100, // INR paise: 100 paise = ₹1. Never change this to 1.
 };
 export const states = [
   "Arunachal Pradesh",

@@ -1,3 +1,4 @@
+import { sendEmail } from "./email";
 import { after } from "next/server";
 import { getRegistration, must, supabase } from "./db";
 
@@ -19,52 +20,64 @@ function preview(kind: Kind, r: any) {
   }[kind];
 }
 
-// eventKey is unique in the database, so one event never sends two messages.
+// Separate event keys keep email and WhatsApp delivery independent.
 export async function notify(registrationId: string, kind: Kind, eventKey: string) {
   const r = await getRegistration(registrationId);
-  must(
-    await supabase().from("notifications").upsert(
-      { registration_id: r.id, event_key: eventKey, kind, message: preview(kind, r) },
-      { onConflict: "event_key", ignoreDuplicates: true },
-    ),
-  );
-  // Send after the response, so Razorpay webhooks are answered quickly.
-  after(() => send(eventKey, kind, r));
+  for (const channel of ["whatsapp", "email"] as const) {
+    const key = channel === "email" ? `${eventKey}:email` : eventKey;
+    must(await supabase().from("notifications").upsert({
+      registration_id: r.id, event_key: key,
+      kind: channel === "email" ? `email_${kind}` : kind, message: preview(kind, r),
+    }, { onConflict: "event_key", ignoreDuplicates: true }));
+    after(async () => {
+      try { await send(key, kind, r, channel); }
+      catch { console.error("Notification status could not be saved", channel); }
+    });
+  }
 }
 
-async function send(eventKey: string, kind: Kind, r: any) {
-  const table = () => supabase().from("notifications");
-  // Claim the message. A repeated event finds nothing to claim.
-  const [row] = must(
-    await table().update({ status: "Sending" }).eq("event_key", eventKey).in("status", ["Queued", "Failed"]).select(),
-  )!;
-  if (!row) return;
-
-  let status = "Simulated";
-  if (process.env.EVENT_WHATSAPP_MODE === "live") {
-    try {
-      const { WA_TOKEN, WA_PHONE_ID, WA_VERSION, WA_LANGUAGE } = process.env;
-      const response = await fetch(`https://graph.facebook.com/${WA_VERSION}/${WA_PHONE_ID}/messages`, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${WA_TOKEN}`, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          messaging_product: "whatsapp",
-          to: r.whatsapp,
-          type: "template",
-          template: {
-            name: `mazel_${kind}`,
-            language: { code: WA_LANGUAGE || "en_US" },
-            components: [{ type: "body", parameters: parameters(kind, r).map((text) => ({ type: "text", text })) }],
-          },
-        }),
-        signal: AbortSignal.timeout(10_000),
-      });
-      if (!response.ok) console.error("WhatsApp error", await response.text());
-      status = response.ok ? "Accepted by provider" : "Failed";
-    } catch (error) {
-      console.error("WhatsApp error", error);
-      status = "Failed";
-    }
+export async function retryNotifications(registrationId: string) {
+  const r = await getRegistration(registrationId);
+  const rows = must(await supabase().from("notifications").select("event_key,kind")
+    .eq("registration_id", registrationId).in("status", ["Queued", "Failed", "Configuration required"])) || [];
+  for (const row of rows) {
+    const channel = row.kind.startsWith("email_") ? "email" : "whatsapp";
+    const kind = row.kind.replace(/^email_/, "") as Kind;
+    after(async () => { try { await send(row.event_key, kind, r, channel); } catch { console.error("Notification retry failed", channel); } });
   }
-  must(await table().update({ status, attempts: row.attempts + 1 }).eq("id", row.id));
+}
+
+async function send(eventKey: string, kind: Kind, r: any, channel: "email" | "whatsapp") {
+  const table = () => supabase().from("notifications");
+  const [row] = must(await table().update({ status: "Sending" }).eq("event_key", eventKey)
+    .in("status", ["Queued", "Failed", "Configuration required"]).select())!;
+  if (!row) return;
+  const attempt = row.attempts + 1;
+  must(await table().update({ attempts: attempt }).eq("id", row.id));
+  let status = "Simulated";
+  try {
+    const current = await getRegistration(r.id);
+    if (current.payment_status === "Paid" && ["pending", "failed"].includes(kind)) status = "Superseded";
+    else if (channel === "email") {
+      status = await sendEmail(kind, r, row.message);
+    } else if (process.env.EVENT_WHATSAPP_MODE === "live") {
+      const { WA_TOKEN, WA_PHONE_ID, WA_VERSION, WA_LANGUAGE } = process.env;
+      if (!WA_TOKEN || !WA_PHONE_ID || !WA_VERSION) status = "Configuration required";
+      else {
+        const response = await fetch(`https://graph.facebook.com/${WA_VERSION}/${WA_PHONE_ID}/messages`, {
+          method: "POST", headers: { Authorization: `Bearer ${WA_TOKEN}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ messaging_product: "whatsapp", to: r.whatsapp,
+            biz_opaque_callback_data: JSON.stringify({ key: eventKey, attempt }),
+            type: "template", template: {
+            name: `mazel_${kind}`, language: { code: WA_LANGUAGE || "en_US" },
+            components: [{ type: "body", parameters: parameters(kind, r).map(text => ({ type: "text", text })) }],
+          }}), signal: AbortSignal.timeout(10000),
+        });
+        status = response.ok ? "Accepted by provider" : "Failed";
+        if (!response.ok) console.error("WhatsApp provider rejected message", response.status);
+      }
+    }
+  } catch { status = "Failed"; }
+  // A delivery webhook may arrive before this HTTP response finishes.
+  must(await table().update({ status }).eq("id", row.id).eq("attempts", attempt).eq("status", "Sending"));
 }
