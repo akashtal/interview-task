@@ -4,11 +4,16 @@ import { getRegistration, must, supabase } from "./db";
 
 type Kind = "received" | "paid" | "pending" | "failed";
 
-// The values filled into each approved template, in order ({{1}}, {{2}}, ...).
-function parameters(kind: Kind, r: any): string[] {
-  if (kind === "received") return [r.id, r.business, r.status];
-  if (kind === "paid") return [r.id, r.business, (r.amount / 100).toFixed(2), r.payment_id];
-  return [r.id];
+// Matches the named variables in the active Mazel templates in Testing Info.
+function parameters(kind: Kind, r: any) {
+  const values: Record<string, string> = { registration_id: r.id };
+  if (kind === "received" || kind === "paid") values.business_name = r.business;
+  if (kind === "received") values.status = r.status;
+  if (kind === "paid") {
+    values.amount = (r.amount / 100).toFixed(2);
+    values.payment_id = r.payment_id;
+  }
+  return Object.entries(values).map(([parameter_name, text]) => ({ type: "text", parameter_name, text }));
 }
 
 function preview(kind: Kind, r: any) {
@@ -69,8 +74,8 @@ async function send(eventKey: string, kind: Kind, r: any, channel: "email" | "wh
           body: JSON.stringify({ messaging_product: "whatsapp", to: r.whatsapp,
             biz_opaque_callback_data: JSON.stringify({ key: eventKey, attempt }),
             type: "template", template: {
-            name: `mazel_${kind}`, language: { code: WA_LANGUAGE || "en_US" },
-            components: [{ type: "body", parameters: parameters(kind, r).map(text => ({ type: "text", text })) }],
+            name: `mazel_${kind}`, language: { code: WA_LANGUAGE || "en" },
+            components: [{ type: "body", parameters: parameters(kind, r) }],
           }}), signal: AbortSignal.timeout(10000),
         });
         status = response.ok ? "Accepted by provider" : "Failed";
