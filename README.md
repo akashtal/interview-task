@@ -38,6 +38,8 @@ Email is now included using the existing turboSMTP HTTP API. Set `EVENT_EMAIL_MO
 
 WhatsApp requires `EVENT_WHATSAPP_MODE=live`, `WA_PHONE_ID` (Meta's phone-number ID, not the mobile number), `WA_TOKEN`, `WA_VERSION` and approved templates listed above. Until these are ready, keep WhatsApp in simulation.
 
+For Meta's delivery status callbacks, see [`docs/whatsapp-webhook.md`](docs/whatsapp-webhook.md). It covers the public HTTPS callback URL, `WA_VERIFY_TOKEN`, and subscribing to Meta's `messages` webhook field.
+
 Email and WhatsApp have independent unique event keys in the existing notifications table; no schema migration is required. Email kinds begin with `email_`. Both channels appear in the vendor status and administrator views. Admins can retry Queued, Failed or Configuration required notifications using Retry failed notifications. Refresh the detail view after processing. Superseded payment failures are not sent after payment is verified. Sending runs after the HTTP response; hosting must support Next.js `after` work. Provider acceptance is not proof of inbox/handset delivery. A provider timeout after accepting a message can cause a duplicate on manual retry. A process interrupted while Sending requires operator review before resetting that row; there is no scheduled recovery worker.
 
 Email API reference: https://serversmtp.com/docs/sending/email-api

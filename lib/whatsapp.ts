@@ -74,7 +74,16 @@ async function send(eventKey: string, kind: Kind, r: any, channel: "email" | "wh
           }}), signal: AbortSignal.timeout(10000),
         });
         status = response.ok ? "Accepted by provider" : "Failed";
-        if (!response.ok) console.error("WhatsApp provider rejected message", response.status);
+        if (!response.ok) {
+          let providerError: any;
+          try { providerError = (await response.json())?.error; } catch {}
+          console.error("WhatsApp provider rejected message", JSON.stringify({
+            httpStatus: response.status,
+            code: providerError?.code,
+            subcode: providerError?.error_subcode,
+            type: providerError?.type,
+          }));
+        }
       }
     }
   } catch { status = "Failed"; }
