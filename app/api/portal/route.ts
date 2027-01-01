@@ -2,7 +2,7 @@ import { retryNotifications } from "@/lib/whatsapp";
 import { details, search, toCsv } from "@/lib/admin";
 import { blocked, equal, hash, isAdmin, recordFailure, sessionCookie } from "@/lib/auth";
 import { addAudit, getRegistration, must, supabase } from "@/lib/db";
-import { createOrder, paymentConfigured, razorpay, reconcile, recordPayment, validSignature } from "@/lib/payment";
+import { createOrder, paymentConfigured, paymentMode, razorpay, reconcile, recordPayment, validSignature } from "@/lib/payment";
 import { register } from "@/lib/register";
 
 const json = (body: unknown, status = 200, headers = {}) =>
@@ -19,7 +19,7 @@ async function isOwner(req: Request, id: string) {
 
 async function vendorView(id: string) {
   const { registration, notifications } = await details(id);
-  return { registration, notifications, notificationMode: mode(), paymentConfigured: paymentConfigured() };
+  return { registration, notifications, notificationMode: mode(), paymentConfigured: paymentConfigured(), paymentMode: paymentMode() };
 }
 
 export async function GET(req: Request) {

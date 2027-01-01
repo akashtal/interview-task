@@ -3,7 +3,7 @@ import Header from "./Header";
 export const metadata = {
   title: "Mazel | North East Trade & Culture Expo",
   description:
-    "Vendor registration for the Mazel North East Trade & Culture Expo. Demonstration portal with ₹1 sandbox registration.",
+    "Vendor registration for the Mazel North East Trade & Culture Expo. ₹1 registration fee.",
 };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
@@ -15,7 +15,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <div className="demo-bar">
           ASSESSMENT DEMONSTRATION{" "}
           <span>
-            Sample event details · ₹1 sandbox payment · No real charge
+            Sample event details · ₹1 registration fee
           </span>
         </div>
         <Header />

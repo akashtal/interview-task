@@ -117,7 +117,7 @@ export default function Home() {
             {
               n: "03",
               title: "Pay ₹1. Get confirmed.",
-              text: "Complete the sandbox payment. Your registration is confirmed once the payment is verified.",
+              text: "Complete the ₹1 payment. Your registration is confirmed once the payment is verified.",
             },
           ].map((x) => (
             <article key={x.n}>
@@ -160,7 +160,7 @@ export default function Home() {
           <strong>
             ₹1<span> / business</span>
           </strong>
-          <small>Sandbox demonstration only</small>
+          <small>Per business</small>
           <Link className="button" href="/register">
             Begin registration <ArrowRight size={17} />
           </Link>
@@ -171,11 +171,11 @@ export default function Home() {
         {[
           [
             "Who can register?",
-            "Businesses from any of the eight North Eastern states in the listed vendor categories can use this demonstration registration portal.",
+            "Businesses from any of the eight North Eastern states in the listed vendor categories can register through this portal.",
           ],
           [
             "When is my registration confirmed?",
-            "Your registration is confirmed automatically after the payment gateway verifies your ₹1 sandbox payment. No administrator approval is needed.",
+            "Your registration is confirmed automatically after the payment gateway verifies your ₹1 payment. No administrator approval is needed.",
           ],
           [
             "What if I close the page after paying?",

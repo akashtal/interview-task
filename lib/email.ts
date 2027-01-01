@@ -12,7 +12,7 @@ export async function sendEmail(kind: string, r: { email: string; id: string }, 
   const response = await fetch(endpoint, {
     method: "POST", headers: { consumerKey: key, consumerSecret: secret, "Content-Type": "application/json" },
     body: JSON.stringify({ from, to: r.email, subject: `Mazel | ${titles[kind] || "Registration update"} | ${r.id}`,
-      content: `${message}\n\nKeep your saved private registration link to check your status.\nMazel North East Trade & Culture Expo\nSandbox demonstration — no real payment collected.`,
+      content: `${message}\n\nKeep your saved private registration link to check your status.\nMazel North East Trade & Culture Expo`,
     }), signal: AbortSignal.timeout(10000),
   });
   if (!response.ok) { console.error("Email provider rejected message", response.status); return "Failed"; }

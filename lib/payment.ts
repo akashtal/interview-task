@@ -2,15 +2,19 @@ import { equal, hmac } from "./auth";
 import { addAudit, getRegistration, must, supabase } from "./db";
 import { notify } from "./whatsapp";
 
-// Only Razorpay test keys are accepted.
+// Accept only recognized key families so malformed or missing keys stay unavailable.
+export const paymentMode = () => {
+  const key = process.env.RAZORPAY_KEY_ID || "";
+  return key.startsWith("rzp_test_") ? "test" : key.startsWith("rzp_live_") ? "live" : "unconfigured";
+};
 export const paymentConfigured = () =>
-  !!process.env.RAZORPAY_KEY_ID?.startsWith("rzp_test_") && !!process.env.RAZORPAY_KEY_SECRET;
+  paymentMode() !== "unconfigured" && !!process.env.RAZORPAY_KEY_SECRET;
 
 export const validSignature = (secret: string | undefined, text: string, given: unknown) =>
   !!secret && typeof given === "string" && equal(given, hmac(secret, text));
 
 export async function razorpay(path: string, body?: object) {
-  if (!paymentConfigured()) throw new Error("Sandbox payment is not configured.");
+  if (!paymentConfigured()) throw new Error("Razorpay credentials are not configured.");
   const login = `${process.env.RAZORPAY_KEY_ID}:${process.env.RAZORPAY_KEY_SECRET}`;
   let response: Response;
   try {

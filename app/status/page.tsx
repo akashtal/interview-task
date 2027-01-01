@@ -15,6 +15,7 @@ type Result = {
   notifications: { kind: string; message: string; status: string }[];
   notificationMode: string;
   paymentConfigured: boolean;
+  paymentMode: "test" | "live" | "unconfigured";
 };
 declare global {
   interface Window {
@@ -113,7 +114,7 @@ export default function Status() {
         amount: o.amount,
         currency: "INR",
         name: "Mazel Group of Companies",
-        description: "Expo vendor registration · Sandbox",
+        description: "Expo vendor registration · ₹1 fee",
         prefill: {
           name: data!.registration.name,
           email: data!.registration.email,
@@ -208,10 +209,10 @@ export default function Status() {
                 <h2>{r.status}</h2>
                 <p>
                   {r.payment_status === "Paid"
-                    ? "Your ₹1 sandbox payment has been verified."
+                    ? "Your ₹1 payment has been verified."
                     : r.payment_status === "Pending"
                       ? "Your payment is awaiting verification. Please check its status before retrying."
-                      : "Your application is saved. Complete the ₹1 test payment to confirm your place."}
+                      : "Your application is saved. Complete the ₹1 payment to confirm your place."}
                 </p>
               </div>
             </div>
@@ -263,14 +264,14 @@ export default function Status() {
             </dl>
             <div className="payment-summary">
               <span>
-                Registration fee<small>Sandbox · No real charge</small>
+                Registration fee<small>{data.paymentMode === "live" ? "Live payment" : data.paymentMode === "test" ? "Test payment · No real charge" : "Payment setup pending"}</small>
               </span>
               <strong>₹1</strong>
             </div>
             {!data.paymentConfigured && r.payment_status !== "Paid" && (
               <p className="alert">
-                Sandbox payment setup is pending. Your application is saved;
-                payment will be available when the organiser configures test
+                Razorpay payment setup is pending. Your application is saved;
+                payment will be available when the organiser configures valid
                 credentials.
               </p>
             )}
@@ -289,7 +290,7 @@ export default function Status() {
                   {busy
                     ? "Please wait…"
                     : r.payment_status === "Failed"
-                      ? "Retry ₹1 test payment"
+                      ? `Retry ₹1 ${data.paymentMode === "live" ? "payment" : "test payment"}`
                       : "Pay ₹1 & confirm"}
                   <ArrowRight size={17} />
                 </button>

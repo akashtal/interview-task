@@ -1,6 +1,6 @@
 # Mazel event registration portal
 
-Vendor registration with Razorpay (test mode), WhatsApp updates and an admin dashboard.
+Vendor registration with Razorpay, WhatsApp updates and an admin dashboard.
 
 **Stack:** Next.js (React UI and Node API in one project), Supabase PostgreSQL and Supabase Storage.
 
@@ -11,7 +11,7 @@ Vendor registration with Razorpay (test mode), WhatsApp updates and an admin das
    - To use the Supabase Storage API, set `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `SUPABASE_STORAGE_BUCKET`.
    - To use Supabase's S3-compatible API, also set `SUPABASE_S3_ENDPOINT`, `SUPABASE_S3_REGION`, `SUPABASE_S3_ACCESS_KEY_ID`, and `SUPABASE_S3_SECRET_ACCESS_KEY`.
 3. `npm ci`, then `npm run dev`. Admin is at `/admin`.
-4. Razorpay (test mode): add a webhook to `SITE_URL/api/razorpay` with events `payment.authorized`, `payment.captured`, `payment.failed`. Use the same secret as `RAZORPAY_WEBHOOK_SECRET`.
+4. Razorpay: use a matching Test key pair (`rzp_test_…`) for sandbox or Live key pair (`rzp_live_…`) for production. Configure `SITE_URL/api/razorpay` for `payment.authorized`, `payment.captured`, and `payment.failed`; set its webhook secret in `RAZORPAY_WEBHOOK_SECRET`.
 
 ## WhatsApp
 In simulation mode messages are saved and shown on screen, not sent. For live mode, get these templates approved:

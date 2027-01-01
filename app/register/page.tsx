@@ -156,7 +156,7 @@ export default function Register() {
               <span>Registration fee</span>
               <b>₹1</b>
             </div>
-            <small>Demo event · Sandbox payment</small>
+            <small>Demo event · ₹1 registration fee</small>
           </div>
         </aside>
         <div className="form-panel">
@@ -387,13 +387,13 @@ export default function Register() {
               <div className="payment-summary">
                 <span>
                   Registration fee
-                  <small>One business · Sandbox payment only</small>
+                  <small>Secure Razorpay checkout</small>
                 </span>
                 <strong>₹1</strong>
               </div>
               <p className="note">
                 <ShieldCheck size={18} /> Saving your application does not
-                charge you. You’ll proceed to secure test payment on the next
+                charge you. You’ll proceed to secure payment on the next
                 page.
               </p>
             </div>

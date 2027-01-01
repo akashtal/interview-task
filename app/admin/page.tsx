@@ -199,7 +199,7 @@ export default function Admin() {
           </strong>
         </div>
         <div>
-          <small>Verified test payments</small>
+          <small>Verified payments</small>
           <strong>
             ₹{rows.filter((r) => r.payment_status === "Paid").length}
           </strong>
@@ -329,7 +329,7 @@ export default function Admin() {
         {mode === "simulation"
           ? "simulation mode — no real messages sent"
           : "authorised provider integration"}{" "}
-        · Amounts shown are sandbox payments.
+        · Amounts are displayed in rupees.
       </p>
       {detail && (
         <dialog
