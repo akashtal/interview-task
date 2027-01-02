@@ -36,7 +36,7 @@ export default function Status() {
     try {
       const match = location.hash
         .slice(1)
-        .match(/^(MZ27-[A-F0-9]{12})\.([a-f0-9]{64})$/);
+        .match(/^(MZ27-[A-F0-9]{12})\.([a-f0-9]{64}|v1\.\d{13}\.[a-f0-9]{64})$/);
       const a = match
         ? { id: match[1], token: match[2] }
         : JSON.parse(localStorage.getItem("mazel-access") || "null");

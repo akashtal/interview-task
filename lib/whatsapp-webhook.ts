@@ -25,9 +25,10 @@ export async function receiveWhatsAppStatuses(body: any) {
         // Each retry has its own attempt: an old delivery receipt cannot alter a newer send.
         must(await supabase().from("notifications").update({ status: transition.status })
           .eq("event_key", callback.key).eq("attempts", callback.attempt)
-          .in("kind", ["received", "paid", "pending", "failed"])
+          .in("kind", ["received", "paid", "pending", "failed", "owner_received", "owner_paid"])
           .in("status", transition.from));
       }
     }
   }
 }
+
